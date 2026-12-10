@@ -4,7 +4,8 @@ import numpy as np
 import joblib
 import plotly.express as px
 import plotly.graph_objects as go
-
+import BytesIO
+ 
 # Configuración de diseño ancho para la aplicación
 st.set_page_config(page_title="Sistema Inteligente de Predicción de Quiebra Empresarial", layout="wide")
 
