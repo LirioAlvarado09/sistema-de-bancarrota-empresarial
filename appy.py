@@ -158,5 +158,79 @@ with tabs[4]:
 
 # PESTAÑA 6: REPORTES
 with tabs[5]:
+
     st.subheader("Generación de Reportes Financieros")
-    st.info("Módulo listo para conectarse a exportadores PDF/Excel para auditorías empresariales.")
+
+    st.write(
+        "Genera y descarga un reporte con información financiera "
+        "y estadísticas de las empresas del dataset."
+    )
+
+    # Métricas generales
+    total_empresas = len(df_demo)
+    quebradas = int((df_demo['Bankrupt?'] == 1).sum())
+    no_quebradas = int((df_demo['Bankrupt?'] == 0).sum())
+    porcentaje_quiebra = (quebradas / total_empresas * 100) if total_empresas else 0
+
+    st.markdown("### Resumen financiero")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Total de empresas", f"{total_empresas:,}")
+    col2.metric("Empresas quebradas", f"{quebradas:,}")
+    col3.metric("Empresas no quebradas", f"{no_quebradas:,}")
+    col4.metric("Porcentaje de quiebra", f"{porcentaje_quiebra:.2f}%")
+
+    st.markdown("---")
+
+    # Preparar información del reporte
+    resumen = pd.DataFrame({
+        "Indicador": [
+            "Total de empresas",
+            "Empresas quebradas",
+            "Empresas no quebradas",
+            "Porcentaje de quiebra"
+        ],
+        "Resultado": [
+            total_empresas,
+            quebradas,
+            no_quebradas,
+            f"{porcentaje_quiebra:.2f}%"
+        ]
+    })
+
+    # Estadísticas de indicadores financieros
+    estadisticas = df_demo.describe().T.reset_index()
+    estadisticas.rename(columns={"index": "Indicador financiero"}, inplace=True)
+
+    # Crear archivo Excel
+    excel = BytesIO()
+
+    with pd.ExcelWriter(excel, engine="openpyxl") as writer:
+
+        resumen.to_excel(
+            writer,
+            sheet_name="Resumen General",
+            index=False
+        )
+
+        estadisticas.to_excel(
+            writer,
+            sheet_name="Indicadores Financieros",
+            index=False
+        )
+
+        df_demo.to_excel(
+            writer,
+            sheet_name="Datos de Empresas",
+            index=False
+        )
+
+    st.success("El reporte financiero está listo para descargarse.")
+
+    st.download_button(
+        label="📥 Descargar Reporte Financiero en Excel",
+        data=excel.getvalue(),
+        file_name="Reporte_Financiero_Empresas.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
