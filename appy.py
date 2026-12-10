@@ -157,7 +157,7 @@ with tabs[4]:
     st.write("- **F1-Score:** 30.37%")
 
 # PESTAÑA 6: REPORTES
-with tab6:
+with tabs[6]:
     st.subheader("Generador y Exportador de Reportes Financieros")
     st.write("Filtra empresas por su probabilidad de quiebra y descarga el reporte consolidado directamente a Excel.")
 
