@@ -20,7 +20,7 @@ def load_assets():
         df_demo = pd.read_csv('dataset_limpio.csv')
     except:
         np.random.seed(42)
-        n = 1000
+        n = 6820
         data = {
             'Bankrupt?': np.random.choice([0, 1], p=[0.967, 0.033], size=n),
             'Net Income to Total Assets': np.random.normal(0.7, 0.1, n),
