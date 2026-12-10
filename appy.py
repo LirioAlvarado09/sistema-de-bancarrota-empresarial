@@ -157,6 +157,27 @@ with tabs[4]:
     st.write("- **F1-Score:** 30.37%")
 
 # PESTAÑA 6: REPORTES
-with tabs[5]:
-    st.subheader("Generación de Reportes Financieros")
-    st.info("Módulo listo para conectarse a exportadores PDF/Excel para auditorías empresariales.")
+with tab6:
+    st.subheader("Generador y Exportador de Reportes Financieros")
+    st.write("Filtra empresas por su probabilidad de quiebra y descarga el reporte consolidado directamente a Excel.")
+
+    # Simular una columna de riesgo en el dataframe para reportabilidad interactiva
+    X_full_scaled = scaler.transform(df.drop(columns=['Bankrupt?']))
+    df['Probabilidad de Quiebra (%)'] = np.round(model.predict_proba(X_full_scaled)[:, 1] * 100, 2)
+
+    limite_prob = st.slider("Filtrar empresas con Probabilidad de Quiebra Mayor a (%):", 0.0, 100.0, 50.0)
+    reporte_filtrado = df[df['Probabilidad de Quiebra (%)'] >= limite_prob]
+
+    st.write(f"Se encontraron **{len(reporte_filtrado)}** empresas que superan el {limite_prob}% de probabilidad de quiebra.")
+    st.dataframe(reporte_filtrado[['Bankrupt?', 'Net Income to Total Assets', 'Debt ratio %', 'Probabilidad de Quiebra (%)']])
+
+    # Descarga Excel utilizando OpenPyXL
+    buffer = BytesIO()
+    with pd.ExcelWriter(buffer, engine='openpyxl') as writer:
+        reporte_filtrado.to_excel(writer, index=False, sheet_name='Empresas_Riesgo')
+
+    st.download_button(
+        label="Descargar reporte en formato Excel",
+        data=buffer.getvalue(),
+        file_name="reporte_riesgo_insolvencia.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
