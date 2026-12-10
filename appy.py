@@ -162,7 +162,7 @@ with tabs[5]:
     st.write("Filtra empresas por su probabilidad de quiebra y descarga el reporte consolidado directamente a Excel.")
 
     # Simular una columna de riesgo en el dataframe para reportabilidad interactiva
-    X_full_scaled = scaler.transform(df.drop(columns=['Bankrupt?']))
+    X_full_scaled = scaler.transform(df.drop(columns=['df_demo']))
     df['Probabilidad de Quiebra (%)'] = np.round(model.predict_proba(X_full_scaled)[:, 1] * 100, 2)
 
     limite_prob = st.slider("Filtrar empresas con Probabilidad de Quiebra Mayor a (%):", 0.0, 100.0, 50.0)
