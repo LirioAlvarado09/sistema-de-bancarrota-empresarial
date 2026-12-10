@@ -1,21 +1,24 @@
+import streamlit as st
 import pandas as pd
 import numpy as np
 import joblib
 import plotly.express as px
 import plotly.graph_objects as go
 
+# Configuración de diseño ancho para la aplicación
 st.set_page_config(page_title="Sistema Inteligente de Predicción de Quiebra Empresarial", layout="wide")
 
-# Cargar activos de ML
+# Función para cargar los recursos entrenados del modelo
 @st.cache_resource
 def load_assets():
     model = joblib.load('best_bankruptcy_model.pkl')
     scaler = joblib.load('scaler.pkl')
     features = joblib.load('features.pkl')
+    
+    # Intentar cargar el dataset real para las estadísticas. Si no se encuentra, genera uno de muestra.
     try:
-        df_demo = pd.read_csv('/content/drive/MyDrive/Proyecto_final_prediccion/dataset_limpio.csv')
+        df_demo = pd.read_csv('dataset_limpio.csv')
     except:
-        # Dataset por defecto si se corre aislado
         np.random.seed(42)
         n = 1000
         data = {
@@ -31,7 +34,7 @@ def load_assets():
 try:
     model, scaler, features, df_demo = load_assets()
 except Exception as e:
-    st.error(f"Error cargando los componentes: {e}")
+    st.error(f"Error al cargar los componentes del modelo: {e}")
     st.stop()
 
 # --- PANEL LATERAL DE NAVEGACIÓN Y CONTROL ---
@@ -39,12 +42,13 @@ st.sidebar.image("https://cdn-icons-png.flaticon.com/512/2830/2830284.png", widt
 st.sidebar.title("Navegación e Indicadores")
 st.sidebar.write("**Indicadores Financieros de Control**")
 
+# Menú interactivo lateral para cambiar variables de análisis gráfico
 selected_indicator = st.sidebar.selectbox(
     "Selecciona indicador para analizar:",
     options=[col for col in df_demo.columns if col != 'Bankrupt?']
 )
 
-# --- MENÚ DE NAVEGACIÓN SUPERIOR ---
+# --- PANEL PRINCIPAL ---
 st.title("Sistema Inteligente de Predicción de Quiebra Empresarial")
 st.markdown("*Herramienta predictiva y de diagnóstico financiero basada en Machine Learning y Analítica Visual Avanzada*")
 
@@ -57,7 +61,7 @@ tabs = st.tabs([
     "📋 Reportes"
 ])
 
-# PESTAÑA 1: ANALISIS GENERAL
+# PESTAÑA 1: ANALISIS GENERAL (KPIs y Gráficos)
 with tabs[0]:
     total_empresas = len(df_demo)
     quebradas = int((df_demo['Bankrupt?'] == 1).sum())
@@ -111,7 +115,7 @@ with tabs[2]:
     st.subheader("Resumen Estadístico de Indicadores Financieros")
     st.dataframe(df_demo.describe())
 
-# PESTAÑA 4: PREDICCION
+# PESTAÑA 4: PREDICCION DE QUIEBRA
 with tabs[3]:
     st.subheader("Cálculo de Probabilidad de Quiebra en Tiempo Real")
     st.write("Completa el siguiente formulario para generar el diagnóstico predictivo.")
@@ -144,11 +148,11 @@ with tabs[3]:
         else:
             st.success(f"✅ **Estado de Salud Financiera Estable.** La empresa no presenta un patrón inminente de quiebra. Probabilidad: {probability:.2%}")
 
-# PESTAÑA 5: EVALUACION
+# PESTAÑA 5: EVALUACION DEL MODELO
 with tabs[4]:
     st.subheader("Métricas de Evaluación del Modelo")
     st.write("La Regresión Logística (Balanceada) fue elegida por su superioridad en el Recall.")
-    st.write("- **Recall (Clase 1):** 81.82%")
+    st.write("- **Recall (Clase 1 - Quiebra):** 81.82%")
     st.write("- **ROC-AUC:** 91.75%")
     st.write("- **F1-Score:** 30.37%")
 
