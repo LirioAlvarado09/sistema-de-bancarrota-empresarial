@@ -156,9 +156,3 @@ with tabs[4]:
 with tabs[5]:
     st.subheader("Generación de Reportes Financieros")
     st.info("Módulo listo para conectarse a exportadores PDF/Excel para auditorías empresariales.")
-"""
-
-with open('app.py', 'w', encoding='utf-8') as f:
-    f.write(app_code_final_fixed)
-
-print("¡El archivo app.py ha sido corregido y guardado sin errores de sintaxis!")
